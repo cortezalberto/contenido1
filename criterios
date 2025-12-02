@@ -1,0 +1,56 @@
+uiero tener en cuenta para este generador de contenidos este tipo de propuestas por materia en una primera
+  instancia poder generar esto criterios:
+
+
+2. Tipos de contenido que vas a soportar
+2.1. Tutorial de Unidad Teórica
+
+Estructura sugerida:
+
+Título de la unidad
+
+Objetivos de aprendizaje (3–6)
+
+Introducción conceptual
+
+Desarrollo teórico por secciones
+
+Ejemplos aplicados
+
+Mini actividades de autoevaluación
+
+Resumen final
+
+Preguntas de reflexión
+
+2.2. Batería de ejercicios de programación
+
+Por ejercicio:
+
+Enunciado
+
+Lenguaje (Python / Java / C / etc.)
+
+Nivel (básico / intermedio / avanzado)
+
+Código de ejemplo de entrada/salida (si aplica)
+
+Solución propuesta o “pistas”
+
+Tagging: tema (listas, POO, recursividad…)
+
+2.3. 20 preguntas de opción múltiple (para Moodle)
+
+Para cada pregunta:
+
+stem: enunciado
+
+options: lista de opciones
+
+correct_option: índice o letra
+
+feedback_correct / feedback_incorrect (opcional)
+
+difficulty: básica / intermedia / avanzada
+
+topic: tema/con

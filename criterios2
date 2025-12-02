@@ -1,0 +1,868 @@
+
+
+1. Modelo mental para el docente
+
+Lo primero es que el docente no piense en prompts ni en IA, sino en cosas que ya conoce:
+
+Unidad (tema, objetivos, nivel, carga horaria)
+
+Salidas de la unidad:
+
+Apunte teórico
+
+Batería de ejercicios
+
+15–20 preguntas multiple choice
+
+(extra) Guion breve para un video
+
+Entonces el flujo debería ser:
+
+“Defino mi unidad → elijo qué productos quiero generar → los ajusto → los exporto”.
+
+2. Flujo principal tipo “asistente” (wizard)
+
+En React, yo lo pensaría como un wizard en 4–5 pasos con un Stepper:
+
+Datos de la Unidad
+
+Carrera, materia, unidad.
+
+Resultados de aprendizaje de la unidad (2–4 bullets).
+
+Nivel de la materia (1er año, 2do, etc.).
+
+Tipo de contenido: Programación / Teórico / Mixto.
+
+Lenguaje de programación (si aplica): Python, Java, etc.
+
+Apunte Teórico
+
+Check: “Quiero generar el apunte de teoría”.
+
+Parámetros:
+
+Profundidad: selector (Básico – Intermedio – Avanzado).
+
+Extensión objetivo: 5 / 10 / 15 / 20 páginas (o “corto / medio / largo”).
+
+Estilo: más formal / más didáctico / con ejemplos paso a paso.
+
+Campo para agregar:
+
+Subtemas claves (viñetas).
+
+Bibliografía recomendada (para que la IA la tome en cuenta).
+
+Batería de Ejercicios
+
+Check: “Generar ejercicios prácticos”.
+
+Parámetros:
+
+Cantidad deseada: 10 / 20 / 30.
+
+Tipos: conceptuales / de codificación / mixtos.
+
+Niveles de dificultad (por ejemplo, slider 1–3).
+
+¿Incluir solución modelo? Sí / No / Solo pistas.
+
+Preguntas Multiple Choice
+
+Check: “Generar banco de preguntas”.
+
+Parámetros:
+
+Cantidad de preguntas: 10 / 15 / 20.
+
+Uso destino: Google Forms / Moodle / Papel.
+
+Nivel de dificultad.
+
+Opción: “Incluir campo de justificación de la respuesta correcta para el docente”.
+
+Guion de video
+
+Check: “Generar guion para un video breve”.
+
+Parámetros:
+
+Duración estimada: 3 / 5 / 10 minutos.
+
+Tono: docente formal / cercano / motivacional.
+
+Foco: “explicación conceptual” / “ejemplo práctico” / “resumen para repaso”.
+
+Resumen y exportación
+
+Vista general de:
+
+Apunte (índice + resumen).
+
+Ejercicios (lista).
+
+Preguntas MC.
+
+Guion.
+
+Botones:
+
+Descargar .docx / .pdf (apunte).
+
+Exportar preguntas a Google Forms (formato especial).
+
+Exportar a Moodle (GIFT).
+
+Copiar guion.
+
+3. Diseño de pantalla: layout concreto
+
+Te propongo un layout muy usable:
+
+3.1. Layout general por unidad
+
+Sidebar izquierda:
+
+Selector de materia → unidad.
+
+Estado de cada producto:
+
+✅ Apunte generado
+
+🟡 Ejercicios en borrador
+
+⛔ Sin preguntas MC
+
+Botón grande: + Nueva Unidad.
+
+Área central con tabs:
+
+Pestañas: Apunte | Ejercicios | Multiple Choice | Guion Video | Resumen.
+
+Cada tab tiene:
+
+Panel superior: formulario de parámetros (sliders, selects).
+
+Panel inferior: vista previa del contenido generado.
+
+Panel derecho (opcional):
+
+“Historial de versiones”.
+
+“Notas del docente”.
+
+“Última exportación”.
+
+3.2. Interacción típica
+
+El docente selecciona Unidad 3 – Condicionales (Programación I).
+
+Va a la pestaña Apunte:
+
+Ajusta profundidad, extensión, estilo.
+
+Hace clic en “Generar apunte”.
+
+Mientras genera:
+
+Mostrar un loader con mensajes tipo:
+
+“Analizando objetivos de la unidad…”
+
+“Estructurando índice…”
+
+“Redactando secciones…”
+
+Cuando termina:
+
+Muestra Índice + primer par de secciones modo preview.
+
+Botones:
+
+“Ver todo el apunte”
+
+“Refinar (más ejemplos / más sintético / más orientado a exámenes)”.
+
+Luego el docente pasa a la pestaña de Ejercicios, reutilizando los parámetros de la unidad.
+
+4. UX: modos de uso (Docente básico vs. avanzado)
+
+Para lograr adopción, podés ofrecer dos modos:
+
+4.1. Modo guiado (“para todos”)
+
+Wizard con preguntas simples:
+
+“¿Cuántas horas de clase ocupa esta unidad?”
+
+“¿Qué es lo más importante que el estudiante debe poder hacer al final?”
+
+Poca configuración técnica de IA, solo sliders y combos.
+
+4.2. Modo avanzado (“para docentes power user”)
+
+Panel adicional con:
+
+Prompt base editable.
+
+Posibilidad de añadir “instrucciones especiales”:
+
+“Utiliza ejemplos con Python”
+
+“No uses analogías con fútbol”
+
+“Usa lenguaje llano, nivel ingresante”.
+
+Guardar estos prompts como plantillas reutilizables por cátedra:
+
+“Plantilla Programación I – Unidades básicas”
+
+“Plantilla Programación III – API REST”
+
+
+
+Endpoints sugeridos
+
+POST /units/{unit_id}/generate/theory
+
+POST /units/{unit_id}/generate/exercises
+
+POST /units/{unit_id}/generate/mcq
+
+POST /units/{unit_id}/generate/video-script
+
+GET /generation-jobs/{job_id}
+
+GET /units/{unit_id}/artifacts (para traer todo junto).
+
+En el front, podés:
+
+Hacer POST → obtener job_id.
+
+Usar polling o WebSocket para actualizar el estado del job y el contenido en la UI (barra de progreso + mensaje de “listo”).
+
+6. Formato exportable para Google Forms y Moodle
+6.1. Google Forms (práctico)
+
+No hace falta integrarte a la API de Google de entrada. Podés:
+
+Generar las preguntas MC en un formato tabla o texto estructurado para copiar/pegar, por ejemplo:
+
+PREGUNTA 1:
+Texto: ¿Cuál de las siguientes expresiones representa un condicional en Python?
+Opciones:
+A) if (x > 0):
+B) cuando (x > 0):
+C) cond (x > 0):
+D) test (x > 0):
+Respuesta correcta: A
+Explicación: ...
+---END---
+
+
+Luego, en una segunda iteración del proyecto, sí puedes:
+
+Generar un JSON compatible con la API de Forms y hacer un botón “Crear formulario en mi cuenta de Google” (cuando tengas OAuth armado).
+
+6.2. Formato Moodle GIFT
+
+Generar en paralelo el mismo banco de MC en sintaxis GIFT, para que el docente pueda importarlo directo en Moodle:
+
+::P1:: ¿Cuál es el resultado de 2 > 1 en Python? {
+= True
+~ False
+}
+
+
+Botón: “Copiar en formato GIFT”.
+
+7. Gestión de versiones y trazabilidad docente (muy AI-Native)
+
+Algo que te suma mucho valor institucional:
+
+Cada vez que se genera algo:
+
+Guardar:
+
+Parámetros usados.
+
+Prompt base.
+
+Versión de la unidad.
+
+En la UI:
+
+Mostrar un historial de versiones por unidad y tipo de salida.
+
+Permitir:
+
+Ver diferencias entre dos versiones (por lo menos título, índice).
+
+Marcar una versión como “Oficial publicada”.
+
+Esto te abre la puerta a:
+
+Auditoría de uso de IA.
+
+“Bitácora cognitiva” del docente.
+
+8. Pequeños detalles de UX que hacen la diferencia
+
+Mensajes claros:
+
+En vez de “Error 500”, decir:
+
+“No se pudo generar el apunte. Revisá si los parámetros no son contradictorios o intentá de nuevo. Si persiste, avisa al área de soporte.”
+
+Guardado automático:
+
+Cada vez que el docente escribe objetivos, subtemas, etc. → guardar automáticamente.
+
+Plantillas por materia:
+
+En pantalla inicial: “Elegir materia → Elegir plantilla de generación” (Programación 1, Álgebra, etc.).
+
+Previsualización resumida:
+
+Mostrar siempre el índice del apunte y no todo de golpe (evita abrumar).
+
+Accesibilidad:
+
+Tamaños de fuente visibles, contraste correcto.
+
+Botones grandes para acciones principales (“Generar” / “Exportar”).
+
+9. Si querés, siguiente paso
+
+En una próxima vuelta te puedo:
+
+Diseñar un mockup más detallado pantalla por pantalla.
+
+Proponer una estructura de componentes de React (UnitWizard, ArtifactTabs, GenerationPanel, etc.).
+
+Escribir un ejemplo de esquema de prompt base para:
+
+Apunte.
+
+Ejercicios de programación.
+
+Preguntas MC.
+
+Guion de video.
+
+Pero con esto ya tenés un mapa bastante claro de cómo pensar la experiencia de usuario para que el docente sienta que:
+
+“Completo un formulario pedagógico y obtengo recursos listos, sin pelearme con la IA
+
+
+
+Perfecto, esto le suma una capa “física” y de gobernanza muy potente al generador. Te integro todo lo anterior pero ahora pensando también en:
+
+Carpeta física /contenido/...
+
+Estructura por Universidad → Facultad → Carrera → Materia → Unidad
+
+Archivos concretos por cada salida de la IA
+
+Uso dinámico de distintos LLM (provider configurable)
+
+Voy a seguir la numeración anterior y agrego secciones.
+
+10. Modelo de organización en disco
+10.1. Carpeta raíz configurable
+
+En FastAPI definís una constante (o variable de entorno) para el root de contenidos:
+
+CONTENT_ROOT = Path("/ruta/al/disco/contenido")  # p.ej. /mnt/data/contenido
+
+
+O mejor aún, por ENV:
+
+CONTENT_ROOT = Path(os.getenv("CONTENT_ROOT", "/var/app/contenido"))
+
+10.2. Estructura de directorios
+
+La idea es que cada unidad tenga un “hogar” único en el disco, respetando estructura:
+
+contenido/
+  Universidad_X/
+    Facultad_Y/
+      Carrera_Z/
+        Materia_Programacion_I/
+          Unidad_01_Condicionales/
+            teoria.md
+            ejercicios.json
+            preguntas_mcq_gift.txt
+            preguntas_mcq_googleforms.txt
+            guion_video.md
+            metadata.json
+
+
+Para evitar líos con espacios, acentos y caracteres raros, conviene normalizar nombres:
+
+Reemplazar espacios por _.
+
+Quitar tildes (á → a, é → e…).
+
+Quitar caracteres especiales.
+
+Ejemplo de función:
+
+import unicodedata
+import re
+
+def slugify(text: str) -> str:
+    text = unicodedata.normalize('NFKD', text)
+    text = text.encode('ascii', 'ignore').decode('ascii')
+    text = re.sub(r'[^a-zA-Z0-9\s_-]', '', text)
+    text = re.sub(r'\s+', '_', text)
+    return text.strip('_')
+
+
+Ruta por unidad:
+
+def get_unit_path(universidad, facultad, carrera, materia, unidad_codigo, unidad_nombre):
+    return (
+        CONTENT_ROOT
+        / slugify(universidad)
+        / slugify(facultad)
+        / slugify(carrera)
+        / f"Materia_{slugify(materia)}"
+        / f"Unidad_{unidad_codigo:02d}_{slugify(unidad_nombre)}"
+    )
+
+
+Nota: unidad_codigo puede ser 1–8, lo formateás como 01, 02, etc.
+
+10.3. Archivos por tipo de artefacto
+
+Para cada generación de IA, guardás al menos:
+
+teoria.md → Apunte teórico (Markdown o .docx si luego lo convertís).
+
+ejercicios.json → Lista estructurada de ejercicios (ideal para reusar/editar).
+
+ejercicios.md → Versión “humana” (opcional).
+
+preguntas_mcq_gift.txt → Exportable Moodle.
+
+preguntas_mcq_googleforms.txt → Formato para copiar/pegar en Google Forms.
+
+guion_video.md → Guion del video.
+
+metadata.json → Metadatos de esa unidad (ver más abajo).
+
+Ejemplo de guardado:
+
+import json
+
+def save_theory(unit_path: Path, content: str):
+    unit_path.mkdir(parents=True, exist_ok=True)
+    (unit_path / "teoria.md").write_text(content, encoding="utf-8")
+
+def save_exercises(unit_path: Path, exercises: dict):
+    unit_path.mkdir(parents=True, exist_ok=True)
+    (unit_path / "ejercicios.json").write_text(json.dumps(exercises, indent=2, ensure_ascii=False), encoding="utf-8")
+
+def save_mcq_gift(unit_path: Path, gift_text: str):
+    unit_path.mkdir(parents=True, exist_ok=True)
+    (unit_path / "preguntas_mcq_gift.txt").write_text(gift_text, encoding="utf-8")
+
+def save_mcq_googleforms(unit_path: Path, gf_text: str):
+    unit_path.mkdir(parents=True, exist_ok=True)
+    (unit_path / "preguntas_mcq_googleforms.txt").write_text(gf_text, encoding="utf-8")
+
+def save_video_script(unit_path: Path, script_text: str):
+    unit_path.mkdir(parents=True, exist_ok=True)
+    (unit_path / "guion_video.md").write_text(script_text, encoding="utf-8")
+
+11. Metadatos y trazabilidad: metadata.json
+
+Cada unidad debería tener un archivo de metadatos:
+
+{
+  "universidad": "Universidad X",
+  "facultad": "Facultad Y",
+  "carrera": "Tecnicatura en Programacion",
+  "materia": "Programacion I",
+  "unidad_codigo": 1,
+  "unidad_nombre": "Condicionales",
+  "artifacts": {
+    "teoria": {
+      "path": "teoria.md",
+      "provider": "openai",
+      "model": "gpt-5.1",
+      "generated_at": "2025-11-29T12:34:56Z",
+      "parameters": {
+        "nivel": "intermedio",
+        "extensión_paginas": 15
+      },
+      "version": 3
+    },
+    "ejercicios": {
+      "path": "ejercicios.json",
+      "provider": "anthropic",
+      "model": "claude-3-opus",
+      "generated_at": "2025-11-29T12:36:10Z",
+      "parameters": {
+        "cantidad": 20,
+        "dificultad": "mixta"
+      },
+      "version": 2
+    },
+    "mcq": {
+      "gift_path": "preguntas_mcq_gift.txt",
+      "googleforms_path": "preguntas_mcq_googleforms.txt",
+      "provider": "google",
+      "model": "gemini-2.0",
+      "generated_at": "2025-11-29T12:38:22Z",
+      "parameters": {
+        "cantidad": 20
+      },
+      "version": 1
+    },
+    "guion_video": {
+      "path": "guion_video.md",
+      "provider": "openai",
+      "model": "gpt-5.1-mini",
+      "generated_at": "2025-11-29T12:40:05Z",
+      "parameters": {
+        "duracion_minutos": 5
+      },
+      "version": 1
+    }
+  }
+}
+
+
+Esto se actualiza cada vez que regenerás algo. Podés manejar versiones por tipo de artefacto.
+
+12. Dynamic LLM Provider: diseño limpio
+
+Querés que el generador sea dinámico, cambiando fácilmente de proveedor:
+
+OpenAI
+
+Anthropic (Claude)
+
+Google (Gemini)
+
+Otros futuros
+
+12.1. Capa de abstracción en backend
+
+Creás una interfaz tipo “Strategy”:
+
+from abc import ABC, abstractmethod
+
+class LLMProvider(ABC):
+    name: str
+
+    @abstractmethod
+    async def generate_theory(self, prompt: str) -> str:
+        ...
+
+    @abstractmethod
+    async def generate_exercises(self, prompt: str) -> dict:
+        ...
+
+    @abstractmethod
+    async def generate_mcq(self, prompt: str) -> dict:
+        ...
+
+    @abstractmethod
+    async def generate_video_script(self, prompt: str) -> str:
+        ...
+
+
+Y luego implementaciones:
+
+class OpenAIProvider(LLMProvider):
+    name = "openai"
+    # implementación concreta usando la API de OpenAI
+
+class AnthropicProvider(LLMProvider):
+    name = "anthropic"
+    # implementación concreta para Claude
+
+class GeminiProvider(LLMProvider):
+    name = "google"
+    # implementación concreta para Gemini
+
+
+Un servicio selector:
+
+class ProviderRegistry:
+    def __init__(self, providers: list[LLMProvider], default_name: str):
+        self.providers = {p.name: p for p in providers}
+        self.default_name = default_name
+
+    def get(self, name: str | None = None) -> LLMProvider:
+        if name and name in self.providers:
+            return self.providers[name]
+        return self.providers[self.default_name]
+
+
+En FastAPI, tenés una dependencia:
+
+provider_registry = ProviderRegistry(
+    providers=[OpenAIProvider(), AnthropicProvider(), GeminiProvider()],
+    default_name="openai"
+)
+
+
+En cada endpoint:
+
+@app.post("/units/{unit_id}/generate/theory")
+async def generate_theory(unit_id: int, body: TheoryGenerationRequest):
+    provider = provider_registry.get(body.provider_name)
+    content = await provider.generate_theory(prompt=build_theory_prompt(body, unit_id))
+
+    unit = get_unit_from_db(unit_id)
+    unit_path = get_unit_path(
+        unit.universidad, unit.facultad, unit.carrera,
+        unit.materia, unit.codigo, unit.nombre
+    )
+    save_theory(unit_path, content)
+    update_metadata(unit_path, "teoria", provider, body.parameters)
+    # registrar también en BD si querés
+
+    return {"status": "ok"}
+
+
+Así, la UX puede ofrecer un combo “Proveedor de IA” en modo avanzado, y debajo todo grava ordenado en disco.
+
+13. Integración con la UX que ya definimos
+
+Todo lo que definimos antes (wizard, tabs, estados) ahora se enriquece así:
+
+13.1. En el front (React)
+
+En cada tab (Apunte, Ejercicios, MCQ, Guion) agregás un campo opcional:
+
+Proveedor LLM (select):
+
+“Usar proveedor por defecto”
+
+“OpenAI”
+
+“Claude”
+
+“Gemini”
+
+Cuando el docente hace clic en “Generar”:
+
+Enviás al endpoint:
+
+unit_id
+
+parámetros pedagógicos
+
+provider_name (si lo eligió).
+
+Podés mostrar en la UI, junto al contenido generado:
+
+“Generado con: Gemini 2.0 el 29/11/2025 12:40”.
+
+Esto lo leés del metadata.json (o de la BD).
+
+13.2. Resumen por unidad
+
+En la pestaña “Resumen” de la unidad, podés mostrar algo tipo:
+
+Apunte teórico
+
+Estado: ✅ Generado
+
+Última versión: v3
+
+Proveedor: OpenAI (gpt-5.1)
+
+Ver archivo: teoria.md
+
+Batería de ejercicios
+
+Estado: ✅ Generado
+
+Proveedor: Anthropic (claude-3-opus)
+
+Ver ejercicios.json
+
+Preguntas MC
+
+Estado: ✅ Generado
+
+Exportables:
+
+preguntas_mcq_gift.txt
+
+preguntas_mcq_googleforms.txt
+
+Guion de video
+
+Estado: ✅ Generado
+
+Proveedor: OpenAI (gpt-5.1-mini)
+
+Y botones:
+
+“Descargar paquete ZIP de la unidad”
+
+Backend arma un zip on-the-fly de la carpeta de esa unidad.
+
+“Abrir en explorador de archivos” (si en un entorno de escritorio local; si es web puro, al menos descargar ZIP).
+
+14. Beneficio institucional de esta arquitectura
+
+Con esta combinación:
+
+UX docente amigable (wizard + tabs).
+
+Arquitectura sólida (FastAPI + React + unidad como entidad central).
+
+Disco rígido ordenado: /contenido/Universidad/Facultad/Carrera/Materia/Unidad....
+
+Proveedor LLM dinámico + metadatos.
+
+Lográs:
+
+Reproducibilidad: sabés qué modelo generó qué contenido y con qué parámetros.
+
+Portabilidad: cada unidad puede levantarse como paquete (ZIP) y archivarse/versionarse en Git o en un repositorio institucional.
+
+Escalabilidad: si mañana cambiás de proveedor IA, ajustás solo la capa de providers.
+
+Trazabilidad académica: tenés huellas claras para auditorías (CONEAU, SIED, etc.), porque todo queda en disco + metadatos.
+
+Buenísima pregunta, porque ahí está la clave para que no se sientan “prompt engineers” sino docentes usando una herramienta.
+
+Te propongo que el docente elija el tipo de prompt en dos momentos claros:
+
+1. Momento 1: al configurar la UNIDAD (una sola vez)
+
+Cuando el docente crea o abre la Unidad (p. ej. “Programación I – Unidad 3: Condicionales”), le mostrás algo así:
+
+Sección: Perfil de generación IA de la unidad
+(solo 1 vez, después se reutiliza)
+
+Campos:
+
+Estilo de explicación:
+
+ Muy básico, para ingresantes
+
+ Intermedio
+
+ Avanzado / técnico
+
+Enfoque pedagógico:
+
+ Paso a paso con ejemplos
+
+ Más teórico / conceptual
+
+ Preparación para parcial / exámen
+
+Lenguaje de programación:
+
+[Python, Java, C#, etc.]
+
+Plantilla de prompt: (combo)
+
+ Plantilla default – Programación I
+
+ Plantilla “Programación I – Estilo muy guiado”
+
+ Plantilla “Programación I – Exámenes”
+
+Debajo, un botón pequeño:
+
+Ver / editar detalles de la plantilla (modo avanzado)
+→ abre un modal con el prompt base ya armado, donde puede retocar frases (“usá ejemplos con entrada/salida por consola”, “no uses analogías deportivas”, etc.).
+
+📌 UX importante:
+Lo que el docente elige acá se guarda como “perfil IA de la unidad” y se aplica por defecto a todo:
+
+Apunte teórico
+
+Batería de ejercicios
+
+Preguntas MC
+
+Guion de video
+
+Es decir: elige el tipo de prompt al inicio, cuando configura la unidad, no cada 2 minutos.
+
+2. Momento 2: justo ANTES de generar cada artefacto (opcional, override)
+
+En cada pestaña (Apunte, Ejercicios, MCQ, Guion) le das una opción resumida:
+
+Arriba del botón “Generar”, algo así:
+
+Plantilla de IA para esta generación
+🔘 Usar perfil de la unidad (recomendado)
+⚪ Elegir otra plantilla…
+
+Si hace clic en “Elegir otra plantilla…”:
+
+Aparece un combo:
+
+Plantilla default Programación I
+
+Plantilla estilo exámen
+
+Plantilla con ejemplos muy simples
+
+Y un link: Ver / editar prompt avanzado.
+
+Entonces:
+
+Si no toca nada → se usa el prompt definido en el Momento 1.
+
+Si quiere algo distinto solo para esta vez (por ejemplo, ejercicios más difíciles) → cambia la plantilla solo para esta generación.
+
+3. Qué ve realmente el docente (para que no se asuste)
+
+Modo básico (por defecto):
+
+Solo ve selects y sliders (estilo, dificultad, cantidad).
+
+No ve el prompt “crudo”.
+
+El sistema traduce eso a prompts internos.
+
+Modo avanzado (para docentes “power user”):
+
+Botón: Opciones avanzadas de IA.
+
+Abre un panel con el prompt base que verá así, por ejemplo:
+
+Rol: Sos un docente universitario de Programación I.
+Contexto: Carrera Tecnicatura..., estudiantes de primer año...
+Objetivo: Generar un apunte teórico de 15 páginas sobre CONDICIONALES en Python...
+Estilo: Explicación paso a paso, muchos ejemplos con código y salidas...
+Restricciones: No uses analogías deportivas, evita tecnicismos innecesarios...
+
+
+Puede editar y luego guardar como:
+
+Guardar como nueva plantilla para la materia
+
+Aplicar solo a esta unidad
+
+4. Resumen sencillo
+
+¿En qué momento elige el tipo de prompt?
+👉 Al configurar la unidad (perfil IA general)
+👉 Y opcionalmente justo antes de generar cada artefacto (override puntual).
+
+¿Cómo lo ve?
+👉 En modo simple: combos/checkboxes (no ve el prompt literal).
+👉 En modo avanzado: botón “Ver/editar plantilla”, donde sí ve y modifica el prompt.
+
+Si querés, en el próximo mensaje te armo el mock de pantalla de una unidad con ambas cosas:
+
+panel de “Perfil IA de la unidad”
+
+pestaña “Apunte” con el selector rápido de plantilla antes del botón “Generar”.
